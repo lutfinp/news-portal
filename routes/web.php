@@ -18,9 +18,20 @@ use Inertia\Inertia;
 */
 
 Route::get('/', [NewsController::class, 'index']);
+Route::post('/news', [NewsController::class, 'store'])->middleware(['auth', 'verified'])->name('create.news');
+Route::get('/news', [NewsController::class, 'show'])->middleware(['auth', 'verified'])->name('my.news');
+Route::get('/news/edit', [NewsController::class, 'edit'])->middleware(['auth', 'verified'])->name('edit.news');
+Route::post('/news/update', [NewsController::class, 'update'])->middleware(['auth', 'verified'])->name('update.news');
+Route::post('/news/destroy', [NewsController::class, 'destroy'])->middleware(['auth', 'verified'])->name('destroy.news');
 
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-require __DIR__.'/auth.php';
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+require __DIR__ . '/auth.php';
